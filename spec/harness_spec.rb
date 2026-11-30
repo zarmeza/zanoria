@@ -34,6 +34,16 @@ RSpec.describe Zanoria::Harness do
       end
     end
 
+    it 'writes the opencode manual save trigger command' do
+      in_repo do |dir|
+        results = described_class.install(root: dir, harness: 'opencode')
+
+        command = File.join(dir, '.opencode', 'commands', 'zanoria-save.md')
+        expect(File).to exist(command)
+        expect(results.map(&:path)).to contain_exactly(command)
+      end
+    end
+
     it 'is idempotent: an unchanged file is not rewritten' do
       in_repo do |dir|
         described_class.install(root: dir, harness: 'claude_code')

@@ -45,25 +45,17 @@ module Zanoria
     # per harness.
     def adapters
       {
-        'claude_code' => [
-          HandoffFile.new(path: '.claude/settings.json', content: claude_code_hooks_json),
-          HandoffFile.new(
-            path: '.claude/commands/zanoria-save.md',
-            content: <<~MARKDOWN.chomp
-              ---
-              description: Save the current zanoria handoff note now
-              ---
-
-              Run `zanoria save` to checkpoint the handoff note while the
-              session is still open. The automatic session-end save does not need
-              this; the user chooses to fire it.
-            MARKDOWN
-          )
-        ],
-        'codex' => [
-          HandoffFile.new(path: '.codex/hooks.json', content: codex_hooks_json)
-        ]
+        'claude_code' => claude_code_files,
+        'codex' => [HandoffFile.new(path: '.codex/hooks.json', content: codex_hooks_json)],
+        'opencode' => [HandoffFile.new(path: '.opencode/commands/zanoria-save.md', content: save_command_markdown)]
       }
+    end
+
+    def claude_code_files
+      [
+        HandoffFile.new(path: '.claude/settings.json', content: claude_code_hooks_json),
+        HandoffFile.new(path: '.claude/commands/zanoria-save.md', content: save_command_markdown)
+      ]
     end
 
     def install_file(root:, harness:, file:)
@@ -76,6 +68,24 @@ module Zanoria
       Result.new(harness: harness, path: path, changed: changed, created: original.nil?)
     rescue SystemCallError => e
       raise Error, "could not write #{path}: #{e.message}"
+    end
+
+    # The command a harness exposes to run a save the user chooses to fire.
+    # OpenCode names its user-invocable commands in `.opencode/commands`; the
+    # Claude Code copy lives in `.claude/commands`. OpenCode has no verified
+    # session-lifecycle hook event yet, so for it the manual trigger is the
+    # installed surface; the automatic session-boundary wiring for it waits on
+    # the lifecycle mapping.
+    def save_command_markdown
+      <<~MARKDOWN.chomp
+        ---
+        description: Save the current zanoria handoff note now
+        ---
+
+        Run `zanoria save` to checkpoint the handoff note while the session is
+        still open. The automatic session-end save does not need this; the user
+        chooses to fire it.
+      MARKDOWN
     end
 
     def claude_code_hooks_json
