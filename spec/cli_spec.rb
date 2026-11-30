@@ -219,7 +219,7 @@ RSpec.describe Zanoria::CLI do
         _status, out, = run_cli(['init'], dir: dir)
 
         expect(out).to include('git commit -m "chore: add AGENTS.md .carrot.md .claude/settings.json')
-        expect(out).to include('.claude/commands/zanoria-save.md"')
+        expect(out).to include('.claude/commands/zanoria-save.md .codex/hooks.json"')
       end
     end
 

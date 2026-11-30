@@ -133,7 +133,7 @@ RSpec.describe Zanoria::Init do
         allow(Zanoria::Git).to receive(:root).and_return(nil)
         Dir.chdir(dir) { run_init }
 
-        expect(Dir.children(dir)).to contain_exactly('.carrot.md', '.claude', 'AGENTS.md')
+        expect(Dir.children(dir)).to contain_exactly('.carrot.md', '.claude', 'AGENTS.md', '.codex')
       end
     end
 
@@ -164,12 +164,12 @@ RSpec.describe Zanoria::Init do
         result = run_init
 
         expect(result.staged_relative(File.realpath(dir))).to eq(
-          ['AGENTS.md', '.claude/settings.json', '.claude/commands/zanoria-save.md']
+          ['AGENTS.md', '.claude/settings.json', '.claude/commands/zanoria-save.md', '.codex/hooks.json']
         )
         expect(result.failures.map { |failure| failure[:path] }).to eq([File.join(dir, '.carrot.md')])
         expect(result.failures.first[:reason]).to match(/ignored/)
         expect(git(dir, 'diff', '--cached', '--name-only').lines.map(&:strip)).to contain_exactly(
-          'AGENTS.md', '.claude/settings.json', '.claude/commands/zanoria-save.md'
+          'AGENTS.md', '.claude/settings.json', '.claude/commands/zanoria-save.md', '.codex/hooks.json'
         )
       end
     end
@@ -180,7 +180,7 @@ RSpec.describe Zanoria::Init do
       in_repo do |dir|
         result = run_init
         expect(result.staged_relative(File.realpath(dir))).to contain_exactly(
-          '.carrot.md', '.claude/settings.json', '.claude/commands/zanoria-save.md', 'AGENTS.md'
+          '.carrot.md', '.claude/settings.json', '.claude/commands/zanoria-save.md', '.codex/hooks.json', 'AGENTS.md'
         )
       end
     end

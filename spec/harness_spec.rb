@@ -21,6 +21,19 @@ RSpec.describe Zanoria::Harness do
       end
     end
 
+    it 'writes the codex session hooks' do
+      in_repo do |dir|
+        results = described_class.install(root: dir, harness: 'codex')
+
+        hooks_path = File.join(dir, '.codex', 'hooks.json')
+        hooks = JSON.parse(File.read(hooks_path))['hooks']
+        expect(hooks['SessionStart'].first['hooks'].first['command']).to eq('zanoria load')
+        expect(hooks['SessionEnd'].first['hooks'].first['command']).to eq('zanoria save')
+
+        expect(results.map(&:path)).to contain_exactly(hooks_path)
+      end
+    end
+
     it 'is idempotent: an unchanged file is not rewritten' do
       in_repo do |dir|
         described_class.install(root: dir, harness: 'claude_code')

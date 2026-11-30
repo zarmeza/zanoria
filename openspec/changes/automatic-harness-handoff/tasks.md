@@ -7,7 +7,7 @@
 
 ## 2. Design the harness adapters
 
-- [ ] 2.1 Map session-lifecycle hook support across claude-code, codex and
+- [x] 2.1 Map session-lifecycle hook support across claude-code, codex and
       opencode (event names, failure handling, skill locations)
 - [x] 2.2 Decide the trigger/skill split and the failure semantics
 

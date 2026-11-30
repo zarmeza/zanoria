@@ -59,6 +59,9 @@ module Zanoria
               this; the user chooses to fire it.
             MARKDOWN
           )
+        ],
+        'codex' => [
+          HandoffFile.new(path: '.codex/hooks.json', content: codex_hooks_json)
         ]
       }
     end
@@ -76,6 +79,19 @@ module Zanoria
     end
 
     def claude_code_hooks_json
+      {
+        'hooks' => {
+          'SessionStart' => [{ 'hooks' => [{ 'type' => 'command', 'command' => 'zanoria load' }] }],
+          'SessionEnd' => [{ 'hooks' => [{ 'type' => 'command', 'command' => 'zanoria save' }] }]
+        }
+      }.to_json
+    end
+
+    # Codex hooks: session start loads the note, session end saves it, with the
+    # matcher omitted so the hooks cover every session source / end reason.
+    # Codex loads a standalone `.codex/hooks.json` from the trusted project
+    # layer, and requires a review before a non-managed hook runs.
+    def codex_hooks_json
       {
         'hooks' => {
           'SessionStart' => [{ 'hooks' => [{ 'type' => 'command', 'command' => 'zanoria load' }] }],
