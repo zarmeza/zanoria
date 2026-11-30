@@ -93,8 +93,9 @@ module Zanoria
     def run(files:, task: nil)
       note, created = create_note(task)
       wired = files.map { |path| Wiring.apply(path) }
+      handoff_wiring = install_harness
 
-      inside, outside = split_by_repo(wired.map(&:path) + [note])
+      inside, outside = split_by_repo(wired.map(&:path) + [note] + handoff_wiring)
       staged = stage_inside(inside)
 
       Result.new(
@@ -116,6 +117,17 @@ module Zanoria
       return Git::Staged.new(paths: [], failed: []) if paths.empty? || !Zanoria::Repo.in_repo?
 
       Git.stage(paths)
+    end
+
+    # Install the harness wiring the automatic handoff is delivered through,
+    # and return the paths that changed, so staging and reporting treat them
+    # like any other file `init` writes. The writes themselves are idempotent
+    # and live in `Zanoria::Harness`.
+    def install_harness
+      Zanoria::Harness.adapters.keys.flat_map do |harness|
+        installed = Zanoria::Harness.install(root: Zanoria::Repo.root, harness: harness)
+        installed.select { |result| result.changed? || result.created? }.map(&:path)
+      end
     end
 
     # Write the note, but only when there is not one already.
