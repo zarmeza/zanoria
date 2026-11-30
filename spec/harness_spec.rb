@@ -34,13 +34,24 @@ RSpec.describe Zanoria::Harness do
       end
     end
 
-    it 'writes the opencode manual save trigger command' do
+    it 'writes the opencode automatic plugin and the manual save trigger' do
       in_repo do |dir|
         results = described_class.install(root: dir, harness: 'opencode')
 
+        plugin = File.join(dir, '.opencode', 'plugins', 'zanoria', 'index.ts')
+        expect(File).to exist(plugin)
+        source = File.read(plugin)
+        expect(source).to include('import { Plugin } from "@opencode/plugin"')
+        expect(source).to include('"session.created"')
+        expect(source).to include('"session.execution.succeeded"')
+        expect(source).to include('"session.execution.interrupted"')
+        expect(source).to include('await run(["load"])')
+        expect(source).to include('await run(["save"])')
+
         command = File.join(dir, '.opencode', 'commands', 'zanoria-save.md')
         expect(File).to exist(command)
-        expect(results.map(&:path)).to contain_exactly(command)
+
+        expect(results.map(&:path)).to contain_exactly(plugin, command)
       end
     end
 

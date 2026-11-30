@@ -165,13 +165,13 @@ RSpec.describe Zanoria::Init do
 
         expect(result.staged_relative(File.realpath(dir))).to eq(
           ['AGENTS.md', '.claude/settings.json', '.claude/commands/zanoria-save.md', '.codex/hooks.json',
-           '.opencode/commands/zanoria-save.md']
+           '.opencode/plugins/zanoria/index.ts', '.opencode/commands/zanoria-save.md']
         )
         expect(result.failures.map { |failure| failure[:path] }).to eq([File.join(dir, '.carrot.md')])
         expect(result.failures.first[:reason]).to match(/ignored/)
         expect(git(dir, 'diff', '--cached', '--name-only').lines.map(&:strip)).to contain_exactly(
           'AGENTS.md', '.claude/settings.json', '.claude/commands/zanoria-save.md', '.codex/hooks.json',
-          '.opencode/commands/zanoria-save.md'
+          '.opencode/plugins/zanoria/index.ts', '.opencode/commands/zanoria-save.md'
         )
       end
     end
@@ -183,7 +183,7 @@ RSpec.describe Zanoria::Init do
         result = run_init
         expect(result.staged_relative(File.realpath(dir))).to contain_exactly(
           '.carrot.md', '.claude/settings.json', '.claude/commands/zanoria-save.md', '.codex/hooks.json',
-          '.opencode/commands/zanoria-save.md', 'AGENTS.md'
+          '.opencode/plugins/zanoria/index.ts', '.opencode/commands/zanoria-save.md', 'AGENTS.md'
         )
       end
     end

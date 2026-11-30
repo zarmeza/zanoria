@@ -122,9 +122,10 @@ module Zanoria
     # Install the harness wiring the automatic handoff is delivered through,
     # and return the paths that changed, so staging and reporting treat them
     # like any other file `init` writes. The writes themselves are idempotent
-    # and live in `Zanoria::Harness`.
+    # and live in `Zanoria::Harness`; the files themselves are chosen in
+    # `Zanoria::HarnessFiles`.
     def install_harness
-      Zanoria::Harness.adapters.keys.flat_map do |harness|
+      Zanoria::HarnessFiles.handoff_wirings.keys.flat_map do |harness|
         installed = Zanoria::Harness.install(root: Zanoria::Repo.root, harness: harness)
         installed.select { |result| result.changed? || result.created? }.map(&:path)
       end

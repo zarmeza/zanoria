@@ -51,6 +51,7 @@ end
 require_relative 'zanoria/version'
 require_relative 'zanoria/git'
 require_relative 'zanoria/harness'
+require_relative 'zanoria/harness_files'
 require_relative 'zanoria/record'
 require_relative 'zanoria/store'
 require_relative 'zanoria/template'
