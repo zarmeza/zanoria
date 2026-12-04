@@ -291,3 +291,24 @@ inventing a requirement.
 
 Specs name commands, files and observable results — not classes or methods.
 §6 is still the place for implementation rules.
+
+---
+
+## 9. Agent skills
+
+This workspace runs the [Matt Pocock skills](https://github.com/mattpocock/skills) (`.agents/skills/`, locked by `skills-lock.json`): grilling, spec and ticket flows, TDD, code review, domain modeling and the rest of the idea → ship flow.
+
+- **`/ask-matt`** routes the situation to the skill or flow that fits.
+- The main flow: `grill-with-docs → to-spec → to-tickets → implement → code-review → retro`, backed by `tdd` and `diagnosing-bugs`.
+
+### Issue tracker
+
+Issues and specs for this repo live as GitHub issues; use the `gh` CLI for all operations. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical triage roles used across this repo's issue tracker. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout. See `docs/agents/domain.md`.
